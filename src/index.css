@@ -128,3 +128,63 @@
     @apply font-sans;
     }
 }
+
+/* FullCalendar theme — bridge --fc-* vars to app tokens */
+.fc {
+    --fc-border-color: var(--border);
+    --fc-page-bg-color: transparent;
+    --fc-neutral-bg-color: var(--muted);
+    --fc-today-bg-color: color-mix(in oklch, var(--accent) 50%, transparent);
+    --fc-highlight-color: color-mix(in oklch, var(--primary) 12%, transparent);
+    --fc-event-bg-color: var(--primary);
+    --fc-event-border-color: var(--primary);
+    --fc-event-text-color: var(--primary-foreground);
+    --fc-now-indicator-color: var(--destructive);
+    --fc-button-bg-color: var(--secondary);
+    --fc-button-text-color: var(--secondary-foreground);
+    --fc-button-border-color: var(--border);
+    --fc-button-hover-bg-color: var(--accent);
+    --fc-button-hover-border-color: var(--border);
+    --fc-button-active-bg-color: var(--accent);
+    --fc-button-active-border-color: var(--border);
+    font-size: 0.875rem;
+}
+.fc .fc-button {
+    border-radius: var(--radius-md);
+    box-shadow: none;
+    text-transform: capitalize;
+}
+.fc .fc-button:focus,
+.fc .fc-button-primary:not(:disabled):active:focus {
+    box-shadow: none;
+}
+.fc .fc-timegrid-event,
+.fc .fc-daygrid-event {
+    border-radius: var(--radius-sm);
+}
+.fc .fc-toolbar-title {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Vote states on the voting calendar (oklch literals match Tailwind's
+   green-600/700, amber-500/600, red-600/700, neutral-400/500) */
+.fc-event.vote-yes {
+    --fc-event-bg-color: oklch(0.627 0.194 149.214);
+    --fc-event-border-color: oklch(0.527 0.154 150.069);
+}
+.fc-event.vote-maybe {
+    --fc-event-bg-color: oklch(0.769 0.188 70.08);
+    --fc-event-border-color: oklch(0.666 0.179 58.318);
+}
+.fc-event.vote-no {
+    --fc-event-bg-color: oklch(0.577 0.245 27.325);
+    --fc-event-border-color: oklch(0.505 0.213 27.518);
+}
+.fc-event.vote-none {
+    --fc-event-bg-color: oklch(0.708 0 0);
+    --fc-event-border-color: oklch(0.556 0 0);
+}
+.fc-event.slot-winning {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px oklch(0.627 0.194 149.214);
+}

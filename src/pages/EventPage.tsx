@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import type { PollEvent } from '@/lib/types'
 import { useAuth } from '@/auth/AuthProvider'
-import { SlotVoteRow } from '@/components/SlotVoteRow'
+import { VoteCalendar } from '@/components/VoteCalendar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -65,10 +65,9 @@ export function EventPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto w-full max-w-xl space-y-3 px-4 py-8">
+      <div className="mx-auto w-full max-w-3xl space-y-3 px-4 py-8">
         <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-[600px] w-full" />
       </div>
     )
   }
@@ -84,7 +83,7 @@ export function EventPage() {
   const winners = winningSlotIds(event)
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-8">
+    <div className="mx-auto w-full max-w-3xl space-y-4 px-4 py-8">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">{event.title}</h1>
@@ -103,17 +102,12 @@ export function EventPage() {
         </p>
       )}
       <Separator />
-      <div className="space-y-3">
-        {event.event_slots.map((slot) => (
-          <SlotVoteRow
-            key={slot.id}
-            slot={slot}
-            userId={session!.user.id}
-            isWinning={winners.has(slot.id)}
-            onChanged={() => void fetchEvent()}
-          />
-        ))}
-      </div>
+      <VoteCalendar
+        slots={event.event_slots}
+        userId={session!.user.id}
+        winners={winners}
+        onChanged={() => void fetchEvent()}
+      />
     </div>
   )
 }

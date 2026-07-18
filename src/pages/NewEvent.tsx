@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
-import { SlotEditor, type SlotDraft } from '@/components/SlotEditor'
+import { SlotCalendar, type SlotDraft } from '@/components/SlotCalendar'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -19,15 +19,12 @@ export function NewEvent() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState('')
-  const [slots, setSlots] = useState<SlotDraft[]>([
-    { start: '', durationMins: 120 },
-  ])
+  const [slots, setSlots] = useState<SlotDraft[]>([])
   const [saving, setSaving] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    const validSlots = slots.filter((s) => s.start)
-    if (validSlots.length === 0) {
+    if (slots.length === 0) {
       toast.error('Add at least one time slot')
       return
     }
@@ -45,17 +42,11 @@ export function NewEvent() {
       if (error) throw error
 
       const { error: slotsError } = await supabase.from('event_slots').insert(
-        validSlots.map((s) => {
-          // datetime-local is zoneless; Date() interprets it in the creator's
-          // local zone, toISOString() stores the real instant.
-          const start = new Date(s.start)
-          const end = new Date(start.getTime() + s.durationMins * 60_000)
-          return {
-            event_id: event.id,
-            starts_at: start.toISOString(),
-            ends_at: end.toISOString(),
-          }
-        }),
+        slots.map((s) => ({
+          event_id: event.id,
+          starts_at: s.start.toISOString(),
+          ends_at: s.end.toISOString(),
+        })),
       )
       if (slotsError) throw slotsError
 
@@ -67,7 +58,7 @@ export function NewEvent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-8">
+    <div className="mx-auto w-full max-w-3xl px-4 py-8">
       <Card>
         <CardHeader>
           <CardTitle>Create an event</CardTitle>
@@ -104,7 +95,7 @@ export function NewEvent() {
             </div>
             <div className="space-y-2">
               <Label>Proposed times</Label>
-              <SlotEditor slots={slots} onChange={setSlots} />
+              <SlotCalendar slots={slots} onChange={setSlots} />
             </div>
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? 'Creating…' : 'Create poll'}
