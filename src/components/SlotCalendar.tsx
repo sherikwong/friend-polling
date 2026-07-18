@@ -15,7 +15,12 @@ export interface SlotDraft {
 interface SlotCalendarProps {
   slots: SlotDraft[]
   onChange: (slots: SlotDraft[]) => void
+  /** Duration (minutes) applied when a slot is created by a single click. */
+  defaultDurationMinutes?: number
 }
+
+// FC's slotDuration — a click-select spans exactly one slot of this size.
+const SLOT_DURATION_MS = 30 * 60 * 1000
 
 const isMobile =
   typeof matchMedia !== 'undefined' && matchMedia('(max-width: 640px)').matches
@@ -24,12 +29,18 @@ function draftFromEventApi(e: EventApi): SlotDraft {
   return { id: e.id, start: e.start!, end: e.end!, allDay: e.allDay }
 }
 
-export function SlotCalendar({ slots, onChange }: SlotCalendarProps) {
+export function SlotCalendar({
+  slots,
+  onChange,
+  defaultDurationMinutes = 60,
+}: SlotCalendarProps) {
   const calendarRef = useRef<FullCalendar>(null)
   // Keep the latest slots in a ref so FC callbacks (bound once) never act on
   // a stale array.
   const slotsRef = useRef(slots)
   slotsRef.current = slots
+  const defaultDurationRef = useRef(defaultDurationMinutes)
+  defaultDurationRef.current = defaultDurationMinutes
 
   function renderEvent(arg: EventContentArg) {
     return (
@@ -80,12 +91,22 @@ export function SlotCalendar({ slots, onChange }: SlotCalendarProps) {
           allDay: s.allDay,
         }))}
         select={(info) => {
+          // A single click selects exactly one 30-min slot; expand it to the
+          // default duration. Drag selections keep their exact range.
+          const isClick =
+            !info.allDay &&
+            info.end.getTime() - info.start.getTime() <= SLOT_DURATION_MS
+          const end = isClick
+            ? new Date(
+                info.start.getTime() + defaultDurationRef.current * 60 * 1000,
+              )
+            : info.end
           onChange([
             ...slotsRef.current,
             {
               id: crypto.randomUUID(),
               start: info.start,
-              end: info.end,
+              end,
               allDay: info.allDay,
             },
           ])
@@ -108,8 +129,8 @@ export function SlotCalendar({ slots, onChange }: SlotCalendarProps) {
         eventContent={renderEvent}
       />
       <p className="text-muted-foreground text-sm">
-        Drag on the calendar to propose a time. Drag blocks to move, edges to
-        resize.
+        Click to add a time with the default duration, or drag to pick an
+        exact range. Drag blocks to move, edges to resize.
       </p>
     </div>
   )

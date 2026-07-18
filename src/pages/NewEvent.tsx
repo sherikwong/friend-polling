@@ -13,12 +13,26 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+
+const DURATION_UNITS = [
+  { value: 'min', label: 'Min', minutes: 1 },
+  { value: 'hours', label: 'Hours', minutes: 60 },
+  { value: 'days', label: 'Days', minutes: 60 * 24 },
+]
 
 export function NewEvent() {
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState('')
+  const [durationValue, setDurationValue] = useState('1')
+  const [durationUnit, setDurationUnit] = useState('hours')
+
+  const unitMinutes =
+    DURATION_UNITS.find((u) => u.value === durationUnit)?.minutes ?? 60
+  const defaultDurationMinutes =
+    (Number(durationValue) || 1) * unitMinutes
   const [slots, setSlots] = useState<SlotDraft[]>([])
   const [saving, setSaving] = useState(false)
 
@@ -94,8 +108,38 @@ export function NewEvent() {
               />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="default-duration">Default event duration</Label>
+              <div className="flex items-center gap-2">
+                <Input
+                  id="default-duration"
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={durationValue}
+                  onChange={(e) => setDurationValue(e.target.value)}
+                  className="w-24"
+                />
+                <ToggleGroup
+                  type="single"
+                  variant="outline"
+                  value={durationUnit}
+                  onValueChange={(v) => v && setDurationUnit(v)}
+                >
+                  {DURATION_UNITS.map((unit) => (
+                    <ToggleGroupItem key={unit.value} value={unit.value}>
+                      {unit.label}
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
+              </div>
+            </div>
+            <div className="space-y-2">
               <Label>Proposed times</Label>
-              <SlotCalendar slots={slots} onChange={setSlots} />
+              <SlotCalendar
+                slots={slots}
+                onChange={setSlots}
+                defaultDurationMinutes={defaultDurationMinutes}
+              />
             </div>
             <Button type="submit" className="w-full" disabled={saving}>
               {saving ? 'Creating…' : 'Create poll'}
